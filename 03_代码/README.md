@@ -15,8 +15,11 @@
 │   ├── bench.py          # 性能基准（合成数据，可复现）
 │   ├── bench_real_map.py # 真实 live map 上的 A* vs Dijkstra
 │   └── bench_cluster_real.py # 真实点云上的聚类参数扫描
-├── tests/                # 31 个 unittest 用例
+├── tests/                # 40 个 unittest 用例
 └── scripts/
+    ├── deploy_real.ps1   # 一键部署到实车：环境 + 单测 + 只读体检 + 可选导航
+    ├── probe_real.py     # 实车只读体检（速率/点云有效率/TF，不发运动指令）
+    ├── estop.py          # 补发一帧零速（现场急停/脚本强杀后兜底）
     ├── setup_env.ps1     # 建 .venv 并安装 SDK
     ├── run_checks.ps1    # 单测 + 基准 + mock 导航冒烟
     ├── check_sim.py      # 仿真/真车链路预检：TCP → WebSocket → SDK → 首帧
@@ -38,6 +41,28 @@
 
 没有 `.venv` 时：`python` 也能跑单测与基准（零依赖）；`nav_demo` 需要
 `roslibpy`（mock 也要）。
+
+## 实机部署与调试
+
+车到手后，在 `03_代码/` 下一条命令完成“建环境 → 40 单测 → 只读体检 → 报告”：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\deploy_real.ps1 -Ip <车IP>
+```
+
+默认**不发运动指令**。确认场地安全后再加 `-Drive`：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\deploy_real.ps1 -Ip <车IP> -Drive -Goal "1.5 0"
+```
+
+- 产物在 `04_实验/实机部署/<时间戳>_<IP>/`：`部署报告.md`、`deploy.log`、
+  `probe.json/md`、`trace.csv`、地图；
+- 单项工具：`scripts\probe_real.py --ip <IP>`（只读体检）、
+  `scripts\estop.py --ip <IP>`（补发零速）；
+- 实验室不能上外网时，先在有网机器 `pip download` 到目录，再加
+  `-Wheelhouse <目录>`；
+- 实车与仿真用不同 IP；实车启动前 `nav_demo` 会停 3 秒提示。
 
 ## 编码约定
 

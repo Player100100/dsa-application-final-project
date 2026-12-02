@@ -70,6 +70,9 @@ cd 03_代码
 | 一键启动仿真栈 | `powershell -ExecutionPolicy Bypass -File scripts\start_sim_stack.ps1`（`-Ideal` / `-Empty` / `-Stop`） |
 | 仿真导航（窄道参数） | `..\.venv\Scripts\python demo\nav_demo.py --ip 192.168.150.131 --goal 1.5 0 --speed 0.15 --inflate 0.15 --stop-distance 0.18 --cluster-slow-distance 0.30 --lookahead 0.30` |
 | 真车自检 | `..\.venv\Scripts\python ..\..\..\用户传入\...\examples\00_自检.py --ip <IP>` |
+| **实车一键部署/调试** | `powershell -ExecutionPolicy Bypass -File scripts\deploy_real.ps1 -Ip <IP>`（默认只读） |
+| 实车只读体检 | `..\.venv\Scripts\python scripts\probe_real.py --ip <IP>` |
+| 现场急停 | `..\.venv\Scripts\python scripts\estop.py --ip <IP>`（补发零速） |
 | 一键回归 | `powershell -ExecutionPolicy Bypass -File scripts\run_checks.ps1` |
 
 ## 6. 已知坑（踩过，别再踩）

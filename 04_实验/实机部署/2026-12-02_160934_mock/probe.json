@@ -1,0 +1,50 @@
+{
+  "started_at": "2026-12-02 16:09:35",
+  "endpoint": "mock（127.0.0.1:49406）",
+  "tcp": true,
+  "websocket": true,
+  "sdk_connected": true,
+  "connect_attempts": 1,
+  "scan": {
+    "ok": true
+  },
+  "odom": {
+    "ok": true
+  },
+  "tf": {
+    "ok": true,
+    "latency_ms": 0.7,
+    "laser_yaw_rad": 3.1416,
+    "laser_mount_xy": [
+      0.043,
+      0.0
+    ],
+    "note": "偏航≈±π 表示雷达倒装，nav_demo 会自动叠加"
+  },
+  "sampling": {
+    "elapsed_s": 3.006,
+    "scan_frames": 30,
+    "scan_rate_hz": 9.98,
+    "scan_gap_median_s": 0.102,
+    "scan_gap_max_s": 0.109,
+    "scan_points": 1080,
+    "scan_valid_points": 1012,
+    "scan_invalid_points": 68,
+    "scan_valid_ratio": 0.937,
+    "scan_nearest_m": 1.167,
+    "scan_farthest_m": 4.24,
+    "scan_bearing_min_rad": -2.944,
+    "scan_bearing_max_rad": 2.944,
+    "scan_frame_id": "laser_link",
+    "odom_updates": 31,
+    "odom_rate_hz": 10.31,
+    "odom_path_length_m": 0.0,
+    "pose": {
+      "x": 0.0,
+      "y": 0.0,
+      "yaw": 0.0
+    }
+  },
+  "diagnose": "端点：127.0.0.1:49406    连接：正常    已连接 3.0s\n/scan：33 帧，约 9.99 Hz，最近一帧 0.03s 前，1080 点，frame=laser_link\n/imu/data：33 帧，约 9.99 Hz，最近一帧 0.03s 前，frame=imu_link\n/odom：33 帧，约 9.99 Hz，最近一帧 0.03s 前，位姿 {'x': 0.0, 'y': 0.0, 'yaw': 0.0}\n/cmd_vel：已发 0 帧（还没发过）",
+  "ok": true
+}

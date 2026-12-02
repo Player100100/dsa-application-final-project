@@ -1,0 +1,43 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261202160934
+Username: LAPTOP-VM5PJDSE\18640
+RunAs User: LAPTOP-VM5PJDSE\18640
+Configuration Name: 
+Machine: LAPTOP-VM5PJDSE (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File 03_代码/scripts/deploy_real.ps1 -Ip mock -SkipSetup -ProbeSeconds 3
+Process ID: 22620
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+== [1/4] Python 环境 ==
+[i] 解释器：C:\Users\18640\Desktop\Claude_code_in_vscode\项目文档\数据结构与算法应用_冲刺项目\.venv\Scripts\python.exe
+
+[!] -SkipSetup：跳过装包，依赖是否齐全由下一步体检暴露
+
+== [2/4] 单元测试（40 个）==
+
+[ok] 单测全过
+
+== [3/4] 实车只读体检（不发运动指令）==
+
+[ok] 体检通过
+
+== [4/4] 导航 ==
+[i] 未加 -Drive，到此为止（车没有收到任何速度指令）。
+
+下一步（确认场地空旷、有人能随时急停后）：
+  powershell -ExecutionPolicy Bypass -File scripts\deploy_real.ps1 -Ip mock -Drive -Goal "1.5 0" -Duration 90
+
+
+报告：C:\Users\18640\Desktop\Claude_code_in_vscode\项目文档\数据结构与算法应用_冲刺项目\04_实验\实机部署\2026-12-02_160934_mock\部署报告.md
+**********************
+Windows PowerShell transcript end
+End time: 20261202160939
+**********************
