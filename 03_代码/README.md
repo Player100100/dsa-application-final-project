@@ -18,6 +18,8 @@
 ├── tests/                # 40 个 unittest 用例
 └── scripts/
     ├── deploy_real.ps1   # 一键部署到实车：环境 + 单测 + 只读体检 + 可选导航
+    ├── deploy_console.py # 交互式菜单（可打包成 exe，双击即用）
+    ├── build_exe.ps1     # 用 PyInstaller 把 deploy_console.py 打成单文件 exe
     ├── probe_real.py     # 实车只读体检（速率/点云有效率/TF，不发运动指令）
     ├── estop.py          # 补发一帧零速（现场急停/脚本强杀后兜底）
     ├── setup_env.ps1     # 建 .venv 并安装 SDK
@@ -63,6 +65,26 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy_real.ps1 -Ip <车IP> -Dr
 - 实验室不能上外网时，先在有网机器 `pip download` 到目录，再加
   `-Wheelhouse <目录>`；
 - 实车与仿真用不同 IP；实车启动前 `nav_demo` 会停 3 秒提示。
+
+### 交互式控制台 / exe
+
+不想记命令时用菜单：
+
+```powershell
+..\.venv\Scripts\python scripts\deploy_console.py
+```
+
+打包成单文件 exe（约 8 MB，双击即用）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_exe.ps1
+# 产物：03_代码\dist\dsa-deploy.exe
+```
+
+菜单含：环境部署、40 单测、只读体检、导航（需输入 `MOVE` 确认）、急停、
+查看最近报告、打开日志目录。exe 只是外壳，**不打包 .venv/SDK**，运行时仍需
+项目目录与 PowerShell；exe 放在 `03_代码\dist\`、项目根目录或 `03_代码\` 都能
+自动定位，也可用 `--root <项目根目录>` 指定。
 
 ## 编码约定
 
