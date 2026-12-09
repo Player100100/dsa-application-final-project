@@ -56,9 +56,10 @@ function Stop-WithHint([string]$Message, [string]$Hint = "") {
     exit 1
 }
 
-# 车端 sudo 密码只从环境变量 DSA_SUDO_PASS 读取；未设置时走交互输入。
+# 车端默认 sudo 密码（ROSMASTER 出厂默认；用户确认可入库，换车/改密时用
+# 环境变量 DSA_SUDO_PASS 覆盖）。
 # 自动模式下密码只经 ssh stdin 传给 sudo -S，不出现在命令行和转录日志里。
-$DefaultSudoPass = $env:DSA_SUDO_PASS
+$DefaultSudoPass = "yahboom"
 
 function Get-StoredSudoPass {
     if ($env:DSA_SUDO_PASS) { return $env:DSA_SUDO_PASS }
