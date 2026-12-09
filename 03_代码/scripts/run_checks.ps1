@@ -1,4 +1,4 @@
-# 一键回归：单元测试 + 基准 + mock 导航冒烟
+﻿# 一键回归：单元测试 + 基准 + mock 导航冒烟
 # 用法：powershell -ExecutionPolicy Bypass -File 03_代码\scripts\run_checks.ps1
 #      -SkipNav  只跑测试与基准
 

@@ -6,7 +6,7 @@
 
 用法::
 
-    python scripts/check_sim.py --ip 192.168.150.128
+    python scripts/check_sim.py --ip 192.168.217.128
     python scripts/check_sim.py --ip mock          # 用本机假 rosbridge 自测脚本
 
 退出码：0 全通 / 1 TCP 不通 / 2 WebSocket 握手失败 / 3 SDK 或话题异常。

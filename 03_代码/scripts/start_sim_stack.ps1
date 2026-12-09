@@ -1,4 +1,4 @@
-# 一键启动/停止仿真栈：VMware 虚拟机 + Gazebo + rosbridge
+﻿# 一键启动/停止仿真栈：VMware 虚拟机 + Gazebo + rosbridge
 # 用法（在 03_代码 下）：
 #   powershell -ExecutionPolicy Bypass -File scripts\start_sim_stack.ps1
 #   ... -Ideal        用 ideal 运动/传感器模型
@@ -8,7 +8,7 @@
 # 前提：虚拟机已导入并配置好 ssh 别名 rmsim（见 00_任务与输入/仿真环境接入.md）
 
 param(
-    [string]$Vmx = "F:\数据结构与算法应用\仿真器等2项文件\仿真器\VM\ros2-masterX3\ros2-masterX3.vmx",
+    [string]$Vmx = "",
     [switch]$Ideal,
     [switch]$Empty,
     [switch]$Maze1,
@@ -18,15 +18,25 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Vmrun = "C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe"
 $CodeRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 
-if (-not (Test-Path $Vmrun)) { throw "找不到 vmrun：$Vmrun" }
+# 本机导入的虚拟机（可用环境变量 ROSMASTER_VMX 覆盖）
+if ([string]::IsNullOrWhiteSpace($Vmx)) {
+    $Vmx = if ($env:ROSMASTER_VMX) { $env:ROSMASTER_VMX } else {
+        "D:\VMs\ros2-masterX3\ros2-masterX3\ros2-masterX3.vmx"
+    }
+}
+$Vmrun = @(
+    "C:\Program Files\VMware\VMware Workstation\vmrun.exe",
+    "C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+if (-not $Vmrun) { throw "找不到 vmrun.exe（VMware Workstation 未安装？）" }
 if (-not (Test-Path $Vmx)) { throw "找不到虚拟机：$Vmx" }
 
 if ($Stop) {
     Write-Host "停止仿真进程并关机 ..."
-    ssh rmsim "~/vm/clean_all.sh" 2>$null | Out-Null
+    ssh rmsim "~/vm/stop_sim.sh" 2>$null | Out-Null
     & $Vmrun -T ws stop $Vmx soft
     exit $LASTEXITCODE
 }

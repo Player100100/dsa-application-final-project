@@ -1,4 +1,4 @@
-# 启动仿真虚拟机并查 IP（Windows PowerShell）
+﻿# 启动仿真虚拟机并查 IP（Windows PowerShell）
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File scripts\start_sim_vm.ps1
 #   ... -Stop        正常关机

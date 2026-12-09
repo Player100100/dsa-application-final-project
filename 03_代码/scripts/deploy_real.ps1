@@ -1,4 +1,4 @@
-# 一键部署到实机并调试（Windows PowerShell 5.1+）
+﻿# 一键部署到实机并调试（Windows PowerShell 5.1+）
 #
 # 默认只做“部署 + 体检”，不发运动指令：
 #   1. 建/复用 .venv，装厂商 SDK；
@@ -21,10 +21,11 @@ param(
     [switch]$Drive,
     [string]$Goal = "",
     [double]$Duration = 90.0,
-    [double]$Speed = 0.15,
+    [double]$Speed = 0.30,
     [double]$StopDistance = 0.35,
     [double]$Inflate = 0.25,
     [double]$Lookahead = 0.45,
+    [double]$MapRadius = 5.0,
     [double]$ProbeSeconds = 5.0,
     [switch]$ExpectOrigin,
     [string]$ScanTopic = "",
@@ -217,7 +218,7 @@ try {
         }
     } else {
         if ([string]::IsNullOrWhiteSpace($Goal)) {
-            throw "-Drive 必须给 -Goal，例如 -Goal `"1.5 0`"（单位米，先确认目标在场地内）"
+            throw "-Drive 必须给 -Goal，例如 -Goal `"1.5 0`"（单位米，车体系：X 向前、Y 向左）"
         }
         $goalValues = @($Goal -split '[,\s]+' | Where-Object { $_ -ne "" })
         if ($goalValues.Count -ne 2) { throw "-Goal 需要两个数：X Y，例如 `"1.5 0`"" }
@@ -230,14 +231,14 @@ try {
 
         $tracePath = Join-Path $LogDir "trace.csv"
         $mapPath = Join-Path $LogDir "地图_实机.yaml"
-        Write-Host "目标 ($goalX, $goalY)  速度 $Speed m/s  硬停 $StopDistance m  时限 $Duration s"
+        Write-Host "目标偏移 ($goalX, $goalY)（车体系：X 前 / Y 左）  速度 $Speed m/s  硬停 $StopDistance m  窗口 ±$MapRadius m  时限 $Duration s"
         Write-Host "轨迹：$tracePath"
         Write-Host "地图：$mapPath"
         if (-not $IsMock) {
             Write-Host ""
             Write-Host "!! 车即将真实运动。确认：场地空旷 / 人员退开 / 急停可达。" -ForegroundColor Yellow
             Write-Host "!! 中断后若脚本被强杀，手动补停：python scripts\estop.py --ip $Ip" -ForegroundColor Yellow
-            for ($i = 5; $i -ge 1; $i--) {
+            for ($i = 3; $i -ge 1; $i--) {
                 Write-Host "   $i ..."
                 Start-Sleep -Seconds 1
             }
@@ -253,6 +254,7 @@ try {
             "--stop-distance", "$StopDistance",
             "--inflate", "$Inflate",
             "--lookahead", "$Lookahead",
+            "--map-radius", "$MapRadius",
             "--trace", $tracePath,
             "--map-out", $mapPath,
             "--debug"
@@ -273,6 +275,8 @@ try {
             Write-Host "[ok] 已到达目标"
         } elseif ($driveCode -eq 2) {
             Write-Host "[!] 到时未到达（退出码 2）。看 trace.csv 与 deploy.log 判断卡点。" -ForegroundColor Yellow
+        } elseif ($driveCode -eq 3) {
+            Write-Host "[x] 与车通信中断或主循环异常（退出码 3）。已补发零速；看日志目录的 导航异常.txt。" -ForegroundColor Red
         } else {
             Write-Host "[x] 导航异常退出（退出码 $driveCode）" -ForegroundColor Red
         }
@@ -335,8 +339,8 @@ finally {
         $report += @(
             "## 导航参数",
             "",
-            "- 目标：($(if ($null -ne $goalX) { "$goalX, $goalY" } else { $Goal }))",
-            "- speed=$Speed  stop-distance=$StopDistance  inflate=$Inflate  lookahead=$Lookahead  duration=$Duration",
+            "- 目标偏移（车体系：X 前 / Y 左）：($(if ($null -ne $goalX) { "$goalX, $goalY" } else { $Goal }))",
+            "- speed=$Speed  stop-distance=$StopDistance  inflate=$Inflate  lookahead=$Lookahead  map-radius=$MapRadius  duration=$Duration",
             ""
         )
     }

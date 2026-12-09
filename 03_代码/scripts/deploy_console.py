@@ -4,7 +4,7 @@
 把项目里已有的脚本收成一个简单菜单，避免现场记命令：
 
     1. 环境部署（创建 .venv + 安装厂商 SDK）
-    2. 单元测试（40 个）
+    2. 单元测试（全部）
     3. 只读体检（不发运动指令）
     4. 导航（会让车动，需输入 MOVE 确认）
     5. 急停（补发一帧零速）
@@ -12,7 +12,8 @@
     7. 打开最近一次日志目录
     0. 退出
 
-本文件只依赖 Python 标准库；调试时::
+本文件只依赖 Python 标准库；默认车 IP 为 ``192.168.50.244``，可用环境变量
+``DSA_CAR_IP`` 覆盖。调试时::
 
     python scripts/deploy_console.py
     python scripts/deploy_console.py --root <项目根目录>
@@ -29,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -37,10 +39,15 @@ from typing import List, Optional
 
 APP_NAME = "实车部署控制台"
 IS_WINDOWS = os.name == "nt"
-DEFAULT_IP = "192.168.244.131"
+# 默认车 IP 可用环境变量覆盖；换车/换网段时不用重新打包。
+DEFAULT_IP = os.environ.get("DSA_CAR_IP", "192.168.50.244")
+# 目标偏移（米，车体系：X 向前、Y 向左），不是 odom 绝对坐标。
 DEFAULT_GOAL = "1.5 0"
-DEFAULT_SPEED = "0.15"
+# 菜单 4 的默认速度；想更快可在提示处直接输入（建议不超过 0.35 m/s）。
+DEFAULT_SPEED = "0.30"
 DEFAULT_DURATION = "90"
+MOCK_NAMES = ("mock", "demo", "fake", "local")
+_HOST_LABEL = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
 
 
 # ---------------------------------------------------------------- 基础工具
@@ -150,6 +157,52 @@ def ask(prompt: str, default: str = "") -> str:
     return value or default
 
 
+def is_valid_host(value: str) -> bool:
+    """控制台地址校验：mock 别名、IPv4 或简单主机名。
+
+    只接受地址本身；不接受带端口、路径或话题名的输入，因为
+    ``deploy_real.ps1`` 的 ``-Ip`` 只收地址（端口由 ``-Port`` 单独传）。
+    """
+    host = value.strip()
+    if not host or len(host) > 253:
+        return False
+    if host.lower() in MOCK_NAMES:
+        return True
+    if any(ch in host for ch in " /\\:"):
+        return False
+    parts = host.split(".")
+    if any(not part for part in parts):
+        return False
+    if all(part.isdigit() for part in parts):
+        return len(parts) == 4 and all(
+            len(part) <= 3 and int(part) <= 255 for part in parts
+        )
+    return all(_HOST_LABEL.fullmatch(part) is not None for part in parts)
+
+
+def ask_ip(prompt: str, default: str, *, allow_mock: bool) -> str:
+    """读一个地址；非法输入原地重问，EOF/空输入返回空串表示取消。"""
+    suffix = f" [{default}]" if default else ""
+    while True:
+        try:
+            value = input(f"{prompt}{suffix}: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return ""
+        if not value:
+            value = default
+        if not value:
+            return ""
+        if not allow_mock and value.lower() in MOCK_NAMES:
+            print("[x] 急停不接受 mock，请给实车 IP。")
+            continue
+        if is_valid_host(value):
+            return value
+        print(
+            f"[x] 不是有效的 IP/主机名：{value!r}；"
+            "只填地址，不要带 /话题 或 :端口。"
+        )
+
+
 def run(cmd: List[str], cwd: Optional[Path] = None) -> int:
     print("\n$ " + " ".join(f'"{c}"' if " " in c else c for c in cmd))
     try:
@@ -198,7 +251,7 @@ class Console:
 
     def pick_ip(self, allow_mock: bool = True) -> str:
         hint = "车 IP（mock=本机自测）" if allow_mock else "车 IP（不接受 mock）"
-        ip = ask(hint, self.last_ip)
+        ip = ask_ip(hint, self.last_ip, allow_mock=allow_mock)
         if ip:
             self.last_ip = ip
         return ip
@@ -211,7 +264,7 @@ class Console:
             run(cmd, self.code_root)
 
     def tests(self) -> None:
-        print("\n[单元测试] 40 个用例，全部通过才建议上实车。")
+        print("\n[单元测试] 全部用例通过才建议上实车。")
         if self.python is None:
             print("[x] 找不到 Python")
             return
@@ -237,10 +290,10 @@ class Console:
         ip = self.pick_ip()
         if not ip:
             return
-        goal = ask("目标 X Y（米）", DEFAULT_GOAL)
+        goal = ask("目标偏移 X Y（车体系：X 向前、Y 向左，米）", DEFAULT_GOAL)
         speed = ask("速度 m/s", DEFAULT_SPEED)
         duration = ask("时限 秒", DEFAULT_DURATION)
-        is_mock = ip.lower() in ("mock", "demo", "fake", "local")
+        is_mock = ip.lower() in MOCK_NAMES
 
         if not is_mock:
             print("")
@@ -269,6 +322,8 @@ class Console:
             print("[ok] 导航结束：已到达目标。")
         elif code == 2:
             print("[!] 导航结束：到时未到达，看日志里的 trace.csv。")
+        elif code == 3:
+            print("[x] 与车通信中断或主循环异常（退出码 3），看日志目录的 导航异常.txt。")
         else:
             print(f"[x] 导航异常退出（退出码 {code}）。")
 
@@ -277,7 +332,7 @@ class Console:
         ip = self.pick_ip(allow_mock=False)
         if not ip:
             return
-        if ip.lower() in ("mock", "demo", "fake", "local"):
+        if ip.lower() in MOCK_NAMES:
             print("[x] 急停不接受 mock，请给实车 IP。")
             return
         self.estop(ip)
@@ -326,7 +381,7 @@ class Console:
         print(f" Python：{self.python or '未找到'}")
         print("=" * 60)
         print("  1  环境部署（建 .venv + 装 SDK，不动车）")
-        print("  2  单元测试（40 个）")
+        print("  2  单元测试（全部）")
         print("  3  只读体检（查链路/传感器，不动车）")
         print("  4  导航（会让车动，需输入 MOVE 确认）")
         print("  5  急停（补发一帧零速）")
@@ -365,11 +420,12 @@ class Console:
 
 
 def main(argv=None) -> int:
+    # 先切 UTF-8，再让 argparse 输出 --help，否则 UTF-8 终端里中文会乱码。
+    enable_utf8_console()
     parser = argparse.ArgumentParser(description="实车部署控制台（可打包成 exe）")
     parser.add_argument("--root", default=None, help="项目根目录或 03_代码 路径")
     args = parser.parse_args(argv)
 
-    enable_utf8_console()
     code_root = find_code_root(args.root)
     if code_root is None:
         code_root = ask_root()

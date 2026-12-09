@@ -33,7 +33,7 @@ cd 03_代码
 ..\.venv\Scripts\python demo\nav_demo.py --ip mock --goal 2.0 2.0 --duration 60
 ```
 
-- 40 个单测必须全过；
+- 全部单测必须通过（当前 57 个）；
 - 导航必须到达（退出码 0）；
 - 新增算法/数据结构必须同时补单测；
 - 性能相关改动要在 `04_实验/` 追加一行对比数据，不能只写“更快了”。
@@ -68,7 +68,7 @@ cd 03_代码
 | 链路预检（VM/真车） | `..\.venv\Scripts\python scripts\check_sim.py --ip <IP>` |
 | 查 NAT 虚拟机 IP | `python scripts\find_vm_ip.py --vmx <VMX路径>` |
 | 一键启动仿真栈 | `powershell -ExecutionPolicy Bypass -File scripts\start_sim_stack.ps1`（`-Ideal` / `-Empty` / `-Stop`） |
-| 仿真导航（窄道参数） | `..\.venv\Scripts\python demo\nav_demo.py --ip 192.168.150.131 --goal 1.5 0 --speed 0.15 --inflate 0.15 --stop-distance 0.18 --cluster-slow-distance 0.30 --lookahead 0.30` |
+| 仿真导航（窄道参数） | `..\.venv\Scripts\python demo\nav_demo.py --ip 192.168.217.128 --goal 1.5 0 --speed 0.15 --inflate 0.15 --stop-distance 0.18 --cluster-slow-distance 0.30 --lookahead 0.30`（IP 以 `find_vm_ip.py` 为准） |
 | 真车自检 | `..\.venv\Scripts\python ..\..\..\用户传入\...\examples\00_自检.py --ip <IP>` |
 | **实车一键部署/调试** | `powershell -ExecutionPolicy Bypass -File scripts\deploy_real.ps1 -Ip <IP>`（默认只读） |
 | 交互式控制台 | `..\.venv\Scripts\python scripts\deploy_console.py`（菜单 0–7） |
@@ -83,6 +83,11 @@ cd 03_代码
 - 车体贴墙时可能落进规划膨胀带 → A* 无解。`nav_demo` 会逐级降低膨胀半径重试；
 - 聚类阈值过紧会把“墙”判成障碍簇并让车原地打转；簇只用于减速，硬停交给
   `front_range` 阈值 + 转向保持；
+- **`--goal` 是车体系偏移（+x 车头、+y 车左），不是 odom 绝对坐标**；按起始
+  航向旋转到 odom。地图窗口以起点为中心，半径默认 5 m，并自动覆盖目标偏移
+  （10 m 目标自动 ±10.5 m，单次上限约 11.5 m）。真车 odom 可能在 (0,0) 之外
+  （实测 y≈24.7 m），旧版固定原点的地图会让起点永远越界，表现为
+  `vx=0, wz=0.7` 原地转圈；
 - mock 房间 6×6 m、墙在 ±3 m；目标点别超出这张图；
 - `get_scan()` 只在有新帧时返回，循环里 `None` 是正常现象，不要当断连；
 - 仿真 VM 的 `virtualhw.version` 必须是 `21`（ovftool 会写成 99，Workstation 25 拒绝启动）；

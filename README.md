@@ -15,7 +15,7 @@
 |---|---|---|
 | 工作台结构与规则 | ✅ 完成 | 本文件、[AGENTS.md](AGENTS.md) |
 | 四个核心模块（线性表/数组/树/图） | ✅ 可运行 | [03_代码/ds/](03_代码/ds/) |
-| 单元测试 | ✅ 40/40 通过 | [04_实验/2026-11-25_环境与mock导航.md](04_实验/2026-11-25_环境与mock导航.md) |
+| 单元测试 | ✅ 57/57 通过（40 核心 + 17 工具） | [06_进度/工作日志.md](06_进度/工作日志.md)（2026-12-09） |
 | mock 端到端导航 | ✅ 3 个目标均到达 | 同上 |
 | 性能基准（合成数据） | ✅ 有数据 | [04_实验/基准记录_2026-11-25.md](04_实验/基准记录_2026-11-25.md) |
 | Gazebo 仿真接通 | ✅ 2026-11-25 | [04_实验/2026-11-25_仿真联调.md](04_实验/2026-11-25_仿真联调.md) |
@@ -23,6 +23,7 @@
 | Sim2Real 差异 | ✅ stress 比 ideal 慢 1–6%，到达率相同 | 同上 |
 | 动态障碍（M3） | ✅ Gazebo 真箱子 3/3：12.1→21.5 s，重规划 14→30 | [M3 记录](04_实验/2026-11-26_M3动态障碍.md) |
 | 一键实机部署/调试 | ✅ 脚本 + 交互式 exe，mock 自测通过（默认只读） | [部署脚本](03_代码/scripts/deploy_real.ps1)、[自测产物](04_实验/实机部署/README.md) |
+| 地图烧录界面 | ✅ 图形界面 + exe（11 MB），默认预演 | [flash_map_ui.py](03_代码/scripts/flash_map_ui.py)、`dist/dsa-flash.exe` |
 | 真车联调 | ⏳ 等车 | [06_进度/下一步.md](06_进度/下一步.md) |
 | 报告初稿 / 程序清单 | ✅ 已完成草稿与 zip | [报告总稿草稿](05_交付/报告_总稿_草稿.md) |
 | 视频 / 答辩 | ⏳ 未开始 | [视频脚本](05_交付/测试视频脚本.md) |
@@ -59,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File 03_代码\scripts\setup_env.ps1
 
 ```powershell
 cd 03_代码
-..\.venv\Scripts\python -m unittest discover -s tests -t .   # 40 个单测
+..\.venv\Scripts\python -m unittest discover -s tests -t .   # 全部单测（当前 57）
 ..\.venv\Scripts\python demo\bench.py --save                  # 性能基准
 ..\.venv\Scripts\python demo\nav_demo.py --ip mock --goal 2 2 # mock 导航
 ..\.venv\Scripts\python scripts\check_sim.py --ip <VM_IP>     # 虚拟机/真车链路预检
@@ -76,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start_sim_stack.ps1
 #   ... start_sim_stack.ps1 -Stop
 
 # 本机 Gazebo 仿真（VM 已起、仿真已在跑时）
-..\.venv\Scripts\python demo\nav_demo.py --ip 192.168.150.131 --goal 1.5 0 `
+..\.venv\Scripts\python demo\nav_demo.py --ip 192.168.217.128 --goal 1.5 0 `
   --speed 0.15 --inflate 0.15 --stop-distance 0.18 `
   --cluster-slow-distance 0.30 --lookahead 0.30
 
